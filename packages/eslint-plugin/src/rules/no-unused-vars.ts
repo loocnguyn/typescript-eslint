@@ -369,9 +369,17 @@ export default createRule<Options, MessageIds>({
               return {};
 
             case VariableType.CatchClause:
-              // TODO(bradzacher) -- this would be really easy to implement and
-              // is side-effect free!
-              return {};
+              // A destructured param can't be dropped for one of its names, and
+              // any reference would be left pointing at nothing.
+              if (
+                def.node.param !== def.name ||
+                unusedVar.references.length > 0
+              ) {
+                return {};
+              }
+              return {
+                fix: fixer => removeCatchParam(fixer, def.name),
+              };
 
             case VariableType.ClassName:
               // This would be easy to implement -- but classes can have
@@ -551,6 +559,25 @@ export default createRule<Options, MessageIds>({
       return fixer.removeRange(
         getFullLinesRange(context.sourceCode, node.range) ?? node.range,
       );
+    }
+
+    function removeCatchParam(
+      fixer: TSESLint.RuleFixer,
+      param: TSESTree.BindingName,
+    ): TSESLint.RuleFix {
+      const openParen = nullThrows(
+        context.sourceCode.getTokenBefore(param),
+        NullThrowsReasons.MissingToken('(', 'catch clause'),
+      );
+      const closeParen = nullThrows(
+        context.sourceCode.getTokenAfter(param),
+        NullThrowsReasons.MissingToken(')', 'catch clause'),
+      );
+      const next = nullThrows(
+        context.sourceCode.getTokenAfter(closeParen, { includeComments: true }),
+        NullThrowsReasons.MissingToken('{', 'catch clause'),
+      );
+      return fixer.removeRange([openParen.range[0], next.range[0]]);
     }
 
     function getImportFixer(def: ImportBindingDefinition): {

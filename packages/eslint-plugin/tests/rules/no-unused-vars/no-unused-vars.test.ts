@@ -4006,5 +4006,117 @@ export type Foo<T> = string;
         },
       ],
     },
+    {
+      code: `
+try {
+} catch (e: unknown) {}
+      `,
+      errors: [
+        {
+          column: 10,
+          data: { action: 'defined', additional: '', varName: 'e' },
+          endColumn: 11,
+          endLine: 3,
+          line: 3,
+          messageId: 'unusedVar',
+          suggestions: [
+            {
+              data: { varName: 'e' },
+              messageId: 'removeUnusedVar',
+              output: `
+try {
+} catch {}
+      `,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: noFormat`
+try {
+} catch(e){}
+      `,
+      errors: [
+        {
+          column: 9,
+          data: { action: 'defined', additional: '', varName: 'e' },
+          endColumn: 10,
+          endLine: 3,
+          line: 3,
+          messageId: 'unusedVar',
+          suggestions: [
+            {
+              data: { varName: 'e' },
+              messageId: 'removeUnusedVar',
+              output: `
+try {
+} catch{}
+      `,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+try {
+} catch (e) /* why */ {}
+      `,
+      errors: [
+        {
+          column: 10,
+          data: { action: 'defined', additional: '', varName: 'e' },
+          endColumn: 11,
+          endLine: 3,
+          line: 3,
+          messageId: 'unusedVar',
+          suggestions: [
+            {
+              data: { varName: 'e' },
+              messageId: 'removeUnusedVar',
+              output: `
+try {
+} catch /* why */ {}
+      `,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+try {
+} catch ({ message }) {}
+      `,
+      errors: [
+        {
+          column: 12,
+          data: { action: 'defined', additional: '', varName: 'message' },
+          endColumn: 19,
+          endLine: 3,
+          line: 3,
+          messageId: 'unusedVar',
+        },
+      ],
+    },
+    {
+      code: `
+try {
+} catch (e) {
+  e = 1;
+}
+      `,
+      errors: [
+        {
+          column: 3,
+          data: { action: 'assigned a value', additional: '', varName: 'e' },
+          endColumn: 4,
+          endLine: 4,
+          line: 4,
+          messageId: 'unusedVar',
+        },
+      ],
+    },
   ],
 });
