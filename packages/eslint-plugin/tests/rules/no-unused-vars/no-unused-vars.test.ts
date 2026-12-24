@@ -1983,6 +1983,14 @@ enum FormFieldIds {
           endLine: 2,
           line: 2,
           messageId: 'unusedVar',
+          suggestions: [
+            {
+              data: { varName: 'FormFieldIds' },
+              messageId: 'removeUnusedVar',
+              output: `
+      `,
+            },
+          ],
         },
       ],
     },
@@ -2658,6 +2666,14 @@ enum Foo {
           endLine: 2,
           line: 2,
           messageId: 'unusedVar',
+          suggestions: [
+            {
+              data: { varName: 'Foo' },
+              messageId: 'removeUnusedVar',
+              output: `
+      `,
+            },
+          ],
         },
       ],
     },
@@ -3607,6 +3623,15 @@ export {};
           endLine: 2,
           line: 2,
           messageId: 'unusedVar',
+          suggestions: [
+            {
+              data: { varName: 'Foo' },
+              messageId: 'removeUnusedVar',
+              output: `
+export {};
+      `,
+            },
+          ],
         },
       ],
     },
@@ -4003,6 +4028,164 @@ export type Foo<T> = string;
           line: 2,
           messageId: 'unusedVar',
           suggestions: [],
+        },
+      ],
+    },
+    {
+      code: `
+declare enum Foo {}
+      `,
+      errors: [
+        {
+          column: 14,
+          data: { action: 'defined', additional: '', varName: 'Foo' },
+          endColumn: 17,
+          endLine: 2,
+          line: 2,
+          messageId: 'unusedVar',
+          suggestions: [
+            {
+              data: { varName: 'Foo' },
+              messageId: 'removeUnusedVar',
+              output: `
+      `,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+const enum Foo {
+  A,
+}
+      `,
+      errors: [
+        {
+          column: 12,
+          data: { action: 'defined', additional: '', varName: 'Foo' },
+          endColumn: 15,
+          endLine: 2,
+          line: 2,
+          messageId: 'unusedVar',
+          suggestions: [
+            {
+              data: { varName: 'Foo' },
+              messageId: 'removeUnusedVar',
+              output: `
+      `,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+// leading
+enum Foo {} // trailing
+      `,
+      errors: [
+        {
+          column: 6,
+          data: { action: 'defined', additional: '', varName: 'Foo' },
+          endColumn: 9,
+          endLine: 3,
+          line: 3,
+          messageId: 'unusedVar',
+          suggestions: [
+            {
+              data: { varName: 'Foo' },
+              messageId: 'removeUnusedVar',
+              output: `
+// leading
+ // trailing
+      `,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+export {};
+namespace Bar {
+  enum Foo {}
+}
+export { Bar };
+      `,
+      errors: [
+        {
+          column: 8,
+          data: { action: 'defined', additional: '', varName: 'Foo' },
+          endColumn: 11,
+          endLine: 4,
+          line: 4,
+          messageId: 'unusedVar',
+          suggestions: [
+            {
+              data: { varName: 'Foo' },
+              messageId: 'removeUnusedVar',
+              output: `
+export {};
+namespace Bar {
+}
+export { Bar };
+      `,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: `
+enum Foo {}
+Foo = 1;
+      `,
+      errors: [
+        {
+          column: 1,
+          data: { action: 'assigned a value', additional: '', varName: 'Foo' },
+          endColumn: 4,
+          endLine: 3,
+          line: 3,
+          messageId: 'unusedVar',
+        },
+      ],
+    },
+    {
+      code: `
+enum Foo {
+  A,
+}
+enum Foo {
+  B = 1,
+}
+      `,
+      errors: [
+        {
+          column: 6,
+          data: { action: 'defined', additional: '', varName: 'Foo' },
+          endColumn: 9,
+          endLine: 2,
+          line: 2,
+          messageId: 'unusedVar',
+        },
+      ],
+    },
+    {
+      code: `
+enum Foo {
+  A = register(),
+}
+      `,
+      errors: [
+        {
+          column: 6,
+          data: { action: 'defined', additional: '', varName: 'Foo' },
+          endColumn: 9,
+          endLine: 2,
+          line: 2,
+          messageId: 'unusedVar',
         },
       ],
     },

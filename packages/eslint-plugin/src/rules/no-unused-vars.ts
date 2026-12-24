@@ -12,6 +12,7 @@ import {
 import {
   AST_NODE_TYPES,
   AST_TOKEN_TYPES,
+  ASTUtils,
   TSESLint,
 } from '@typescript-eslint/utils';
 
@@ -412,9 +413,25 @@ export default createRule<Options, MessageIds>({
               return {};
 
             case VariableType.TSEnumName:
-              // TODO(bradzacher) -- this would be really easy to implement and
-              // is side-effect free!
-              return {};
+              // Initializers can have side effects, and a reference from
+              // outside of the enum would be left pointing at nothing.
+              if (
+                def.node.body.members.some(
+                  ({ initializer }) =>
+                    initializer != null &&
+                    ASTUtils.hasSideEffect(initializer, context.sourceCode),
+                ) ||
+                unusedVar.references.some(
+                  ref =>
+                    ref.identifier.range[0] < def.node.range[0] ||
+                    ref.identifier.range[1] > def.node.range[1],
+                )
+              ) {
+                return {};
+              }
+              return {
+                fix: fixer => removeNodeWithTrailingNewline(fixer, def.node),
+              };
 
             case VariableType.TSModuleName:
               // This is easy to implement -- but TS namespaces are eagerly
