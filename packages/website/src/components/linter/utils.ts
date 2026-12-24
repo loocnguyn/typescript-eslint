@@ -1,7 +1,7 @@
 import type { TSESLint } from '@typescript-eslint/utils';
 import type Monaco from 'monaco-editor';
 
-import type { ErrorGroup } from '../types';
+import type { ConfigFileType, ErrorGroup } from '../types';
 
 export interface LintCodeAction {
   code?: string | null;
@@ -179,7 +179,26 @@ export function parseLintResults(
   return markers;
 }
 
+/**
+ * Matches every path created by {@link createFileName}.
+ */
+export const codeFilePattern = '/{file,react}.*';
+
+/**
+ * Uses the same names as the default filenames in RuleTester.
+ * @see https://typescript-eslint.io/packages/rule-tester/#type-aware-testing
+ */
+export function createFileName(fileType: ConfigFileType = '.ts'): string {
+  return `/${fileType.endsWith('x') ? 'react' : 'file'}${fileType}`;
+}
+
 export function getPathRegExp(path: string): RegExp {
-  const escapedPath = path.replaceAll('.', '\\.').replaceAll('*', '[^/]+');
+  const escapedPath = path
+    .replaceAll('.', '\\.')
+    .replaceAll('*', '[^/]+')
+    .replaceAll(
+      /\{([^{}]+)\}/g,
+      (_, names: string) => `(?:${names.replaceAll(',', '|')})`,
+    );
   return new RegExp(`^${escapedPath}$`, '');
 }

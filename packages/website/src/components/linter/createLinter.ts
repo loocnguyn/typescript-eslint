@@ -26,6 +26,7 @@ import { fileTypes } from '../options';
 import { defaultEslintLanguageConfig } from './config';
 import { createCodePathCollector } from './createCodePathCollector';
 import { createParser } from './createParser';
+import { codeFilePattern } from './utils';
 
 export interface CreateLinter {
   configs: string[];
@@ -252,10 +253,10 @@ export function createLinter(
   };
 
   const triggerLintAll = (): void => {
-    system.searchFiles('/input.*').forEach(triggerLint);
+    system.searchFiles(codeFilePattern).forEach(triggerLint);
   };
 
-  system.watchFile('/input.*', triggerLint);
+  system.watchFile(codeFilePattern, triggerLint);
   system.watchFile('/.eslintrc', filename => {
     applyEslintConfig(filename);
     triggerLintAll();
